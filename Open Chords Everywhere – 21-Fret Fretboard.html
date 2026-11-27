@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Chords Everywhere – 21-Fret Fretboard</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#111215;--p:#181a20;--p2:#242832;--amb:#f2a93b;--cr:#ffe9cc;--mut:#9aa0ad}
+html,body{margin:0;background:var(--bg);color:var(--cr);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:14px;max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;color:var(--amb)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.panel{background:var(--p);border:1px solid var(--p2);border-radius:10px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+select,button{background:var(--p2);color:var(--cr);border:1px solid #3a4050;border-radius:6px;padding:7px 10px;font-size:14px;cursor:pointer}
+button.on,.tab.on{background:var(--amb);color:#1a1205;border-color:var(--amb);font-weight:700}
+.roots{display:flex;flex-wrap:wrap;gap:5px}
+.roots button{min-width:42px;padding:7px 6px}
+input[type=range]{width:150px;accent-color:#f2a93b}
+.wrap{overflow-x:auto;border:2px solid #6b4a2a;border-radius:10px;background:#1b130c}
+svg{display:block;min-width:900px;width:100%;height:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--p2);border:1px solid #3a4050;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}
+.chip.sel{border-color:var(--amb);box-shadow:0 0 8px #f2a93b66}
+.sw{width:14px;height:14px;border-radius:50%;flex:none}
+.chip small{color:var(--mut);display:block;font-family:ui-monospace,Menlo,monospace}
+.note{color:var(--mut);font-size:12px;margin-top:10px}
+.sum{font-size:13px;color:var(--mut);margin:0 0 8px}
+.les h2{color:var(--amb);font-size:18px;margin:18px 0 6px}.les h2:first-child{margin-top:0}.les h3{font-size:15px;margin:12px 0 4px}
+.les p,.les li{font-size:14px;line-height:1.55;margin:4px 0}.les ul,.les ol{padding-left:20px;margin:6px 0}
+.les button.try{font-size:12px;padding:4px 9px;margin:3px 6px 3px 0;border-color:var(--amb)}
+.les code{background:var(--p2);padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.lv{display:inline-block;background:var(--amb);color:#1a1205;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700;margin-right:6px}
+</style></head><body>
+<h1>Open Chords Everywhere</h1>
+<p class="sub">Every open chord shape (C A G E D, minors and sevenths) slid up all 21 frets. Dotted outlines mark each shape’s position; white rings are root notes.</p>
+
+<div class="panel">
+ <div class="row"><button class="tab on" id="tabC">Chord explorer</button><button class="tab" id="tabP">Progressions</button><button class="tab" id="tabL">Lesson</button></div>
+
+ <div id="mC">
+  <div class="row"><label>Root<div class="roots" id="roots"></div></label></div>
+  <div class="row">
+   <label>Chord type<select id="qual"><option value="0">Major</option><option value="1">Minor</option><option value="2">Dominant 7th</option></select></label>
+   <label>Fret position<select id="zone"></select></label>
+  </div>
+ </div>
+
+ <div id="mP" style="display:none">
+  <div class="row">
+   <label>Key (I chord)<select id="key"></select></label>
+   <label>Progression / common songs<select id="prog"></select></label>
+   <label>Group chords around<select id="pos"></select></label>
+  </div>
+  <div class="row">
+   <label>Tempo <span id="bpmV">90</span> BPM<input type="range" id="bpm" min="40" max="200" value="90"></label>
+   <button id="play">▶ Play</button><button id="stop">■ Stop</button>
+  </div>
+ </div>
+</div>
+
+<div class='panel les' id='pLesson' style='display:none'>
+<h2><span class='lv'>LEVEL 1</span>Beginner – reading the board and open chords</h2>
+<p>The board is drawn as you see it while playing: the thin high <b>e</b> string is at the top, the thick low <b>E</b> at the bottom. Numbers underneath are frets (1–21); <b>open</b> is the nut, where strings ring with no finger. Every dot is a note with its name (flats are used: Db, Eb, Ab, Bb). A <b>white ring</b> marks the <b>root</b>, the note the chord is named after.</p>
+<p>Each chip below the board lists the fret for every string from low E to high e: <code>x 3 2 0 1 0</code> is open C, meaning skip low E, fret 3 on A, fret 2 on D, G open, fret 1 on B, high e open. <code>x</code> = do not play, <code>0</code> = open string. Click a chip to isolate that shape and hear it.</p>
+<p><b>Practise:</b> play open C, A, G, E, D, then Am, Em, Dm, until each changes cleanly with no buzzing. <button class='try' onclick='tryIt(0,0,0,0,0)'>Show C near the nut</button></p>
+<h2><span class='lv'>LEVEL 2</span>Elementary – one chord, five places (CAGED)</h2>
+<p>The notes of a chord (C major = C, E, G) appear all over the neck. An open shape slides up the neck when the open strings are replaced by a barre: your first finger across all strings at the fret the shape has moved. The new chord is the shape’s root <b>plus the number of frets moved</b>. The A shape moved up 3 frets is C (A to Bb, B, C).</p>
+<p>The five major shapes interlock in the order <b>C – A – G – E – D</b> and then repeat. For C they sit at: C shape open, A shape fret 3, G shape fret 5, E shape fret 8, D shape fret 10, then the C shape again at fret 12 and so on up to fret 21. The dotted outline is the region your hand occupies for each shape.</p>
+<ul><li>E shape has its root on the low E string, so the fret number on that string names the chord (fret 8 = C).</li><li>A shape has its root on the A string (fret 3 = C).</li><li>Use <b>Fret position</b> to zoom to one zone, for example frets 5–9, and learn that area alone.</li></ul>
+<p><b>Practise:</b> choose a root, find every white-ringed root, and name it before you read the chip. <button class='try' onclick='tryIt(0,0,0,0,-1)'>C major, all 21 frets</button><button class='try' onclick='tryIt(0,7,0,0,-1)'>G major</button></p>
+<h2><span class='lv'>LEVEL 3</span>Intermediate – minors, sevenths and progressions</h2>
+<p><b>Chord type</b> switches between major (5 shapes), minor (Am, Em, Dm shapes) and dominant 7th (A7, B7, C7, D7, E7, G7 shapes). Any root works because any shape can slide to it.</p>
+<p>On the <b>Progressions</b> tab, a roman numeral names a chord by its place in the key: <b>I</b> is the key chord, <b>IV</b> and <b>V</b> are the fourth and fifth notes of the scale, lower-case (<b>vi</b>) means minor. In G, I – V – vi – IV is G – D – Em – C. Pick the key, the progression (common songs are listed beside each one) and <b>Group chords around</b>. The app picks, for every chord, the shape nearest that fret, so the whole song sits under one hand position. The summary line gives the fret span. <b>Play</b> strums one bar per chord at your tempo.</p>
+<p><b>Practise:</b> play the same progression in Auto, then around frets 5, 9 and 14, keeping the rhythm steady. Same song, new tone colour, minimal hand movement. <button class='try' onclick='tryIt(1,7,1,0,-1)'>I–V–vi–IV in G</button><button class='try' onclick='tryIt(1,7,1,0,9)'>Same, around fret 9</button><button class='try' onclick='tryIt(1,0,6,0,-1)'>Blues in C</button></p>
+<h2><span class='lv'>LEVEL 4</span>Advanced – arpeggios, voice leading and soloing</h2>
+<p>Set <b>Show</b> to <b>3-note arpeggios</b>. Each shape is reduced to three adjacent strings whose notes are all different chord tones: root – 3rd – 5th for major and minor, three of the four tones for dominant 7ths. Choose a <b>string set</b> (E–A–D up to G–B–e) or let Auto choose the lowest valid one. Chips list the notes; clicking plays them up and back down in eighth notes.</p>
+<ul><li><b>Voice leading:</b> in a progression, fix one string set (try D–G–B) and watch the triads move by a fret or two, often sharing a note between chords. That smooth movement is what makes professional comping sound connected.</li><li><b>Chord-tone soloing:</b> outline each chord with its arpeggio as the progression plays, landing on the 3rd for the strongest sound.</li><li><b>Hear the shape change:</b> minor lowers the 3rd one fret; the 7th adds the flat-7th tension that drives blues.</li></ul>
+<p><b>Challenges:</b> (1) play a 7th-chord blues with G–B–e arpeggios around fret 7; (2) play one progression in three positions and two keys; (3) hide the chips and name each shape and chord from the board alone.</p>
+<p><button class='try' onclick='tryIt(0,0,0,1,-1)'>C arpeggios, all positions</button><button class='try' onclick='tryIt(1,0,1,1,-1)'>I–V–vi–IV as arpeggios</button></p>
+</div>
+<div class="panel" id="pView"><div class="row"><label>Show<select id="view"><option value="F">Full open chord shapes</option><option value="A">3-note arpeggios</option></select></label><label>Arpeggio string set<select id="sset"><option value="-1">Auto (lowest valid set)</option><option value="0">E – A – D</option><option value="1">A – D – G</option><option value="2">D – G – B</option><option value="3">G – B – e</option></select></label></div></div>
+<div class="panel" id="pBoard"><p class="sum" id="sum"></p><div class="wrap"><svg id="bd" viewBox="0 0 1100 270" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+<div class="panel" id="pChips"><div class="chips" id="chips"></div>
+<p class="note">Click a chip to isolate and hear that voicing. Chords with open strings become barre shapes as they move up (the open strings turn into the barre fret). Progressions are not copyrightable and no lyrics are included.</p></div>
+
+<script>
+var NOTES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+var OPEN=[40,45,50,55,59,64];
+var QN=['','m','7'];
+var COL=['#f2a93b','#4fc3f7','#81c784','#ef6c6c','#ba8cf0','#f48fb1','#4dd0b8','#d4d44a'];
+var SH=[
+ {n:'C',r:0,q:0,f:[-1,3,2,0,1,0]},{n:'A',r:9,q:0,f:[-1,0,2,2,2,0]},{n:'G',r:7,q:0,f:[3,2,0,0,0,3]},
+ {n:'E',r:4,q:0,f:[0,2,2,1,0,0]},{n:'D',r:2,q:0,f:[-1,-1,0,2,3,2]},
+ {n:'Am',r:9,q:1,f:[-1,0,2,2,1,0]},{n:'Em',r:4,q:1,f:[0,2,2,0,0,0]},{n:'Dm',r:2,q:1,f:[-1,-1,0,2,3,1]},
+ {n:'A7',r:9,q:2,f:[-1,0,2,0,2,0]},{n:'B7',r:11,q:2,f:[-1,2,1,2,0,2]},{n:'C7',r:0,q:2,f:[-1,3,2,3,1,0]},
+ {n:'D7',r:2,q:2,f:[-1,-1,0,2,1,2]},{n:'E7',r:4,q:2,f:[0,2,0,1,0,0]},{n:'G7',r:7,q:2,f:[3,2,0,0,0,1]}
+];
+var PROGS=[
+ {n:'I – IV – V  (Twist and Shout, La Bamba)',c:[[0,0],[5,0],[7,0]]},
+ {n:'I – V – vi – IV  (Let It Be, No Woman No Cry)',c:[[0,0],[7,0],[9,1],[5,0]]},
+ {n:'I – vi – IV – V  (Stand By Me, 50s doo-wop)',c:[[0,0],[9,1],[5,0],[7,0]]},
+ {n:'vi – IV – I – V  (Zombie, Save Tonight)',c:[[9,1],[5,0],[0,0],[7,0]]},
+ {n:'I – bVII – IV  (Sweet Home Alabama)',c:[[0,0],[10,0],[5,0]]},
+ {n:'Canon: I V vi iii IV I IV V  (Pachelbel, Basket Case)',c:[[0,0],[7,0],[9,1],[4,1],[5,0],[0,0],[5,0],[7,0]]},
+ {n:'Blues 7ths: I7 IV7 I7 V7 IV7 I7  (Hound Dog)',c:[[0,2],[5,2],[0,2],[7,2],[5,2],[0,2]]},
+ {n:'ii – V7 – I  (jazz / folk turnaround)',c:[[2,1],[7,2],[0,0]]},
+ {n:'Andalusian i – bVII – bVI – V  (Hit the Road Jack)',c:[[0,1],[10,0],[8,0],[7,0]]}
+];
+var ZONES=[0,3,5,7,9,12,14,17];
+var mode='C',root=0,sel=-1,cur=[],ctx=null,timer=null,playing=false;
+function $(i){return document.getElementById(i);}
+function mod(n){return ((n%12)+12)%12;}
+
+function voicings(rt,q){
+ var out=[],i,j,s,k,f,fr,mx,mn,sum,cnt;
+ for(i=0;i<SH.length;i++){s=SH[i];if(s.q!==q)continue;
+  for(k=mod(rt-s.r);k<=21;k+=12){
+   fr=[];mx=0;mn=99;sum=0;cnt=0;
+   for(j=0;j<6;j++){f=s.f[j];if(f<0){fr.push(-1);continue;}
+    f+=k;fr.push(f);if(f>mx)mx=f;if(f<mn)mn=f;if(f>0){sum+=f;cnt++;}}
+   if(mx>21)break;
+   out.push({n:s.n+' shape',k:k,f:fr,lo:mn,hi:mx,c:cnt?sum/cnt:0,rt:rt,q:q,name:NOTES[rt]+QN[q]});
+  }}
+ out.sort(function(a,b){return a.c-b.c;});
+ return out;
+}
+function arpOf(v,ss){
+ var tn=v.q===2?[0,4,7,10]:(v.q===1?[0,3,7]:[0,4,7]),j,i,p,pcs,ok,f,nt,lo,hi,sum,cnt,fv;
+ for(j=0;j<4;j++){
+  if(ss>=0&&ss!==j)continue;
+  if(v.f[j]<0||v.f[j+1]<0||v.f[j+2]<0)continue;
+  pcs=[];ok=true;
+  for(i=0;i<3;i++){p=mod(OPEN[j+i]+v.f[j+i]-v.rt);if(tn.indexOf(p)<0||pcs.indexOf(p)>=0)ok=false;pcs.push(p);}
+  if(!ok)continue;
+  f=[-1,-1,-1,-1,-1,-1];nt=[];lo=99;hi=0;sum=0;cnt=0;
+  for(i=0;i<3;i++){fv=v.f[j+i];f[j+i]=fv;nt.push(NOTES[mod(OPEN[j+i]+fv)]);if(fv<lo)lo=fv;if(fv>hi)hi=fv;if(fv>0){sum+=fv;cnt++;}}
+  return {n:v.n,k:v.k,f:f,lo:lo,hi:hi,c:cnt?sum/cnt:0,rt:v.rt,q:v.q,name:v.name+' arp',arp:true,nt:nt.join(' – ')};
+ }
+ return null;
+}
+function arpList(vs,ss,fb){
+ var out=[],i,a;
+ for(i=0;i<vs.length;i++){a=arpOf(vs[i],ss);if(a)out.push(a);}
+ if(!out.length&&fb&&ss>=0)return arpList(vs,-1,false);
+ out.sort(function(a,b){return a.c-b.c;});
+ return out;
+}
+function getV(rt,q,fb){var vs=voicings(rt,q);return $('view').value==='A'?arpList(vs,+$('sset').value,fb):vs;}
+function fretText(v){var a=[],j;for(j=0;j<6;j++)a.push(v.f[j]<0?'x':v.f[j]);return a.join(' ');}
+
+var W1=47.5;
+function L(f){return f===0?40:90+(f-1)*W1;}
+function R(f){return f===0?90:L(f)+W1;}
+function ys(i){return 40+(5-i)*36;}
+
+function draw(list){
+ var s=[],f,i,j,v,col,op,cx,cy,nt,isR,lo,hi,top,bot,inl=[3,5,7,9,12,15,17,19,21];
+ s.push('<rect x="40" y="22" width="1060" height="216" fill="#2a1d12"/><rect x="86" y="22" width="8" height="216" fill="#e8dcc0"/>');
+ for(i=0;i<inl.length;i++){cx=L(inl[i])+W1/2;
+  if(inl[i]===12){s.push('<circle cx="'+cx+'" cy="94" r="6" fill="#4a3624"/><circle cx="'+cx+'" cy="166" r="6" fill="#4a3624"/>');}
+  else s.push('<circle cx="'+cx+'" cy="130" r="6" fill="#4a3624"/>');}
+ for(f=1;f<=21;f++){s.push('<line x1="'+R(f)+'" y1="22" x2="'+R(f)+'" y2="238" stroke="#8b8f98" stroke-width="2"/>');
+  s.push('<text x="'+(L(f)+W1/2)+'" y="258" text-anchor="middle" font-size="12" fill="#9aa0ad">'+f+'</text>');}
+ s.push('<text x="65" y="258" text-anchor="middle" font-size="12" fill="#9aa0ad">open</text>');
+ for(i=0;i<6;i++)s.push('<line x1="40" y1="'+ys(i)+'" x2="1100" y2="'+ys(i)+'" stroke="#d9c9a0" stroke-width="'+(1+(5-i)*0.45)+'"/>');
+ var order=[],k2;
+ for(i=0;i<list.length;i++)order.push(i);
+ if(sel>=0){order=[];for(i=0;i<list.length;i++)if(i!==sel)order.push(i);order.push(sel);}
+ for(k2=0;k2<order.length;k2++){i=order[k2];v=list[i];col=v.col;op=(sel>=0&&sel!==i)?0.18:1;
+  top=99;bot=-1;
+  for(j=0;j<6;j++)if(v.f[j]>=0){if(j<top)top=j;if(j>bot)bot=j;}
+  lo=v.lo;hi=v.hi;
+  s.push('<g opacity="'+op+'"><rect x="'+(L(lo)+2)+'" y="'+(ys(bot)-19)+'" width="'+(R(hi)-L(lo)-4)+'" height="'+(ys(top)-ys(bot)+38)+'" rx="12" fill="'+col+'" fill-opacity="0.12" stroke="'+col+'" stroke-width="1.5" stroke-dasharray="5 4"/>');
+  if(v.k>0&&!v.arp){var a=99,b=-1;for(j=0;j<6;j++)if(v.f[j]===v.k){if(j<a)a=j;if(j>b)b=j;}
+   if(b>a)s.push('<line x1="'+(L(v.k)+W1/2)+'" y1="'+ys(a)+'" x2="'+(L(v.k)+W1/2)+'" y2="'+ys(b)+'" stroke="'+col+'" stroke-width="9" stroke-opacity="0.4" stroke-linecap="round"/>');}
+  for(j=0;j<6;j++){f=v.f[j];if(f<0)continue;
+   cx=f===0?65:L(f)+W1/2;cy=ys(j);nt=mod(OPEN[j]+f);isR=nt===v.rt;
+   if(f===0){s.push('<circle cx="'+cx+'" cy="'+cy+'" r="12" fill="#1b130c" stroke="'+col+'" stroke-width="'+(isR?4:2.5)+'"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+col+'">'+NOTES[nt]+'</text>');}
+   else s.push('<circle cx="'+cx+'" cy="'+cy+'" r="13" fill="'+col+'" stroke="'+(isR?'#ffffff':'#0b0c0f')+'" stroke-width="'+(isR?3:1.5)+'"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#111215">'+NOTES[nt]+'</text>');}
+  s.push('</g>');}
+ $('bd').innerHTML=s.join('');
+}
+
+function render(){
+ var list=[],i,v,vs,chips=[];
+ if(mode==='C'){
+  var q=+$('qual').value,z=$('zone').value;
+  vs=getV(root,q,false);
+  for(i=0;i<vs.length;i++){v=vs[i];
+   if(z!=='all'){var zz=+z;if(v.c<zz||v.c>zz+4.5)continue;}
+   v.col=COL[list.length%8];list.push(v);}
+  $('sum').textContent=NOTES[root]+QN[q]+(q===2?' (dominant 7th)':q===1?' (minor)':' (major)')+' – '+list.length+' voicing'+(list.length===1?'':'s')+(z==='all'?' across frets 0–21':' near frets '+z+'–'+(+z+4));
+ }else{
+  var key=+$('key').value,p=PROGS[+$('prog').value],pz=$('pos').value,anchor,best=1e9,zc,t,tot,c;
+  var all=[];
+  for(i=0;i<p.c.length;i++)all.push(getV(mod(key+p.c[i][0]),p.c[i][1],true));
+  if(pz==='auto'){for(zc=0;zc<=19;zc++){tot=0;
+    for(i=0;i<all.length;i++){t=1e9;for(c=0;c<all[i].length;c++)t=Math.min(t,Math.abs(all[i][c].c-zc));tot+=t;}
+    if(tot<best-1e-9){best=tot;anchor=zc;}}}
+  else anchor=+pz;
+  var lo=99,hi=0;
+  for(i=0;i<all.length;i++){t=1e9;v=null;
+   for(c=0;c<all[i].length;c++){var d=Math.abs(all[i][c].c-anchor);if(d<t){t=d;v=all[i][c];}}
+   v.col=COL[i%8];v.step=i+1;list.push(v);
+   if(v.lo<lo)lo=v.lo;if(v.hi>hi)hi=v.hi;}
+  $('sum').textContent=NOTES[key]+' – '+p.n.split('  (')[0]+': all chords grouped within frets '+lo+'–'+hi+'.';
+ }
+ if($('view').value==='A')$('sum').textContent+=' [3-note arpeggios]';
+ cur=list;if(sel>=list.length)sel=-1;
+ draw(list);
+ for(i=0;i<list.length;i++){v=list[i];
+  chips.push('<div class="chip'+(sel===i?' sel':'')+'" data-i="'+i+'"><span class="sw" style="background:'+v.col+'"></span><div><b>'+(v.step?v.step+'. ':'')+v.name+'</b> · '+v.n+(v.k?' @ fret '+v.k:' (open)')+'<small>'+(v.nt?v.nt+' · ':'')+fretText(v)+'</small></div></div>');}
+ $('chips').innerHTML=chips.join('')||'<span class="note">No voicings in this zone – try another position.</span>';
+}
+
+function pluck(m,t){
+ var sr=ctx.sampleRate,fq=440*Math.pow(2,(m-69)/12),n=Math.max(2,Math.round(sr/fq)),N=Math.floor(sr*1.8),
+  b=ctx.createBuffer(1,N,sr),d=b.getChannelData(0),i;
+ for(i=0;i<n;i++)d[i]=Math.random()*2-1;
+ for(i=n;i<N;i++)d[i]=(d[i-n]+d[i-n+1])*0.4985;
+ var s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=0.2;s.connect(g);g.connect(ctx.destination);s.start(t);
+}
+function strum(v){
+ if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();}
+ if(ctx.state==='suspended')ctx.resume();
+ var j,n=0,t=ctx.currentTime+0.02;
+ if(v.arp){var ms=[],pat=[0,1,2,1,0,1,2,1],sp=30/(+$('bpm').value);
+  for(j=0;j<6;j++)if(v.f[j]>=0)ms.push(OPEN[j]+v.f[j]);
+  for(n=0;n<8;n++)pluck(ms[pat[n]],t+n*sp);
+  return;}
+ for(j=0;j<6;j++)if(v.f[j]>=0){pluck(OPEN[j]+v.f[j],t+n*0.045);n++;}
+}
+function stopPlay(){playing=false;if(timer)clearTimeout(timer);timer=null;}
+function startPlay(){
+ if(mode!=='P'||!cur.length)return;stopPlay();playing=true;var idx=0;
+ function step(){if(!playing)return;sel=idx;render();strum(cur[idx]);
+  idx=(idx+1)%cur.length;timer=setTimeout(step,4*60000/(+$('bpm').value));}
+ step();
+}
+
+function setMode(m){mode=m;stopPlay();sel=-1;var ls=m==='L',i,pn=['pView','pBoard','pChips'];
+ $('mC').style.display=m==='C'?'':'none';$('mP').style.display=m==='P'?'':'none';$('pLesson').style.display=ls?'':'none';
+ for(i=0;i<3;i++)$(pn[i]).style.display=ls?'none':'';
+ $('tabC').className='tab'+(m==='C'?' on':'');$('tabP').className='tab'+(m==='P'?' on':'');$('tabL').className='tab'+(ls?' on':'');if(!ls)render();}
+function tryIt(m,a,b,vw,c){
+ stopPlay();sel=-1;$('view').value=vw?'A':'F';$('sset').value='-1';
+ if(m===0){root=a;$('qual').value=b;$('zone').value=c<0?'all':String(c);var bs=$('roots').children,k;for(k=0;k<bs.length;k++)bs[k].className=(k===root?'on':'');}
+ else{$('key').value=a;$('prog').value=b;$('pos').value=c<0?'auto':String(c);}
+ setMode(m===0?'C':'P');window.scrollTo(0,0);}
+
+(function init(){
+ var i,h='',o='';
+ for(i=0;i<12;i++)h+='<button data-r="'+i+'"'+(i===0?' class="on"':'')+'>'+NOTES[i]+'</button>';
+ $('roots').innerHTML=h;
+ o='<option value="all">All 21 frets</option>';
+ for(i=0;i<ZONES.length;i++)o+='<option value="'+ZONES[i]+'">Frets '+ZONES[i]+'–'+Math.min(21,ZONES[i]+4)+'</option>';
+ $('zone').innerHTML=o;
+ o='';for(i=0;i<12;i++)o+='<option value="'+i+'">'+NOTES[i]+'</option>';$('key').innerHTML=o;
+ o='';for(i=0;i<PROGS.length;i++)o+='<option value="'+i+'">'+PROGS[i].n+'</option>';$('prog').innerHTML=o;
+ o='<option value="auto">Auto – tightest grouping</option><option value="0">Open position</option>';
+ for(i=1;i<ZONES.length;i++)o+='<option value="'+(ZONES[i]+2)+'">Around fret '+(ZONES[i]+2)+'</option>';
+ $('pos').innerHTML=o;
+ $('roots').onclick=function(e){var r=e.target.getAttribute('data-r');if(r===null)return;root=+r;sel=-1;
+  var b=this.children,k;for(k=0;k<b.length;k++)b[k].className=(k===root?'on':'');render();};
+ var ids=['qual','zone','key','prog','pos','view','sset'];
+ for(i=0;i<ids.length;i++)$(ids[i]).onchange=function(){stopPlay();sel=-1;render();};
+ $('bpm').oninput=function(){$('bpmV').textContent=this.value;};
+ $('chips').onclick=function(e){var n=e.target;while(n&&n!==this&&!n.getAttribute('data-i'))n=n.parentNode;
+  if(!n||n===this)return;var k=+n.getAttribute('data-i');stopPlay();sel=(sel===k&&!playing)?-1:k;render();if(sel>=0)strum(cur[sel]);};
+ $('tabC').onclick=function(){setMode('C');};$('tabP').onclick=function(){setMode('P');};$('tabL').onclick=function(){setMode('L');};
+ $('play').onclick=startPlay;$('stop').onclick=function(){stopPlay();sel=-1;render();};
+ render();
+})();
+</script></body></html>
